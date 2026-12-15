@@ -6,16 +6,16 @@ import { ShoppingBag, Pizza } from 'lucide-react';
 const Header = () => {
     return (
         <header className="w-full bg-[#fffaf4] border-b border-[#f0e9e1]">
-            <div className="max-w-[1320px] mx-auto px-5 h-24 flex items-center justify-between">
+            <div className="max-w-330 mx-auto px-5 h-24 flex items-center justify-between">
 
                 {/* Logo */}
                 <Link href="/" className="flex items-center gap-3">
-                    <div className="w-[51px] h-[51px] bg-[#cf4632] rounded-2xl flex items-center justify-center -rotate-6">
+                    <div className="w-12.75 h-12.75 bg-[#cf4632] rounded-2xl flex items-center justify-center -rotate-6">
                         <Pizza className="w-8 h-8 text-white rotate-6" />
                     </div>
 
                     <div>
-                        <h1 className="text-[28px] leading-[25px] font-black tracking-tight text-[#171717]">
+                        <h1 className="text-[28px] leading-6.25 font-black tracking-tight text-[#171717]">
                             pizza
                             <span className="block text-[#cf4632]">hub</span>
                         </h1>
