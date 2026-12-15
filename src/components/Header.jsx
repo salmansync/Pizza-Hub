@@ -1,7 +1,9 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ShoppingBag, Pizza } from 'lucide-react';
+import { Pizza } from 'lucide-react';
+import HeadButton from './HeadButton';
+import HeadMenu from './HeadMenu';
 
 const Header = () => {
     return (
@@ -26,35 +28,10 @@ const Header = () => {
                 </Link>
 
                 {/* Navigation */}
-                <nav className="hidden md:flex items-center gap-10">
-                    <Link href="/" className="text-[#d3422d] font-semibold hover:text-[#b93625] transition">
-                        Home
-                    </Link>
-
-                    <Link href="/menu" className="text-[#51483f] font-semibold hover:text-[#d3422d] transition">
-                        Browse menu
-                    </Link>
-                </nav>
+                <HeadMenu />
 
                 {/* Right Actions */}
-                <div className="flex items-center gap-7">
-
-                    <Link href="/cart" className="relative text-[#51483f]">
-                        <ShoppingBag size={26} strokeWidth={2} />
-                        <span className="absolute -top-2 -right-2 w-[17px] h-[17px] rounded-full bg-[#cf4632] text-white text-[10px] font-bold flex items-center justify-center">
-                            0
-                        </span>
-                    </Link>
-
-                    <Link href="/login" className="hidden sm:block text-[#51483f] font-semibold hover:text-[#cf4632] transition">
-                        Sign in
-                    </Link>
-
-                    <Link href="/register" className="bg-[#cf4632] hover:bg-[#b93625] text-white px-6 py-[18px] rounded-[11px] font-bold transition duration-200">
-                        Join free
-                    </Link>
-
-                </div>
+                <HeadButton />
             </div>
         </header>
     );
