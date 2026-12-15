@@ -103,7 +103,7 @@ const HeadButton = () => {
                                     My Profile
                                 </Link>
                                 <Link
-                                    href="/dashboard"
+                                    href={`/dashboard/${user.role}`}
                                     onClick={() => setOpenProfile(false)}
                                     className="flex items-center gap-3 w-full mt-3 px-4 py-3 rounded-xl text-[#51483f] font-semibold hover:bg-[#cf4632]/10 hover:text-[#cf4632] transition-all duration-200"
                                 >
