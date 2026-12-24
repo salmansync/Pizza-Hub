@@ -11,16 +11,8 @@ const HeadButton = () => {
     const router = useRouter()
     const { data: session } = useSession()
     const user = session?.user
-    console.log('login user', user);
     return (
         <div className="flex items-center gap-7">
-            <Link href="/favourites" className="relative text-[#51483f] transition hover:text-[#cf4632]">
-                <Heart size={26} strokeWidth={2} />
-
-                <span className="absolute -top-2 -right-2 w-4.25 h-4.25 rounded-full bg-[#cf4632] text-white text-[10px] font-bold flex items-center justify-center">
-                    0
-                </span>
-            </Link>
             <Link href="/cart" className="relative text-[#51483f]">
                 <ShoppingBag size={26} strokeWidth={2} />
                 <span className="absolute -top-2 -right-2 w-4.25 h-4.25 rounded-full bg-[#cf4632] text-white text-[10px] font-bold flex items-center justify-center">

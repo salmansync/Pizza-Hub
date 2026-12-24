@@ -1,6 +1,9 @@
 'use client'
 import React from "react";
 import { ImagePlus, ArrowRight } from "lucide-react";
+import { createMenu } from "@/lib/getActions/orders";
+import { toast } from "react-toastify";
+import { useRouter } from "next/navigation";
 
 const AddMenuItemPage = () => {
     const categories = [
@@ -11,10 +14,51 @@ const AddMenuItemPage = () => {
         "Sides & Appetizers",
         "Beverages & Desserts",
     ];
-
-    const handleSubmit = (e) => {
+    const router = useRouter()
+    const handleSubmit = async (e) => {
         e.preventDefault();
         // Connect your API here
+        const formData = new FormData(e.currentTarget)
+        const menuData = Object.fromEntries(formData.entries())
+        const res = await createMenu(menuData)
+        console.log('menudata', res);
+
+        if (res.insertedId) {
+            router.refresh()
+            toast.success(
+                <div>
+                    <div style={{
+                        fontSize: "16px",
+                        fontWeight: "700",
+                        marginBottom: "4px"
+                    }}>
+                        Menu Added Successfully!
+                    </div>
+
+                    <div style={{
+                        fontSize: "13px",
+                        opacity: 0.9
+                    }}>
+                        Your new menu item has been added to PizzaHub successfully.
+                    </div>
+                </div>,
+                {
+                    position: "bottom-center",
+                    autoClose: 4000,
+                    style: {
+                        width: "420px",
+                        minHeight: "65px",
+                        background: "#166534",
+                        color: "#ffffff",
+                        borderRadius: "12px",
+                        border: "1px solid #22c55e",
+                        padding: "14px 20px",
+                        fontSize: "15px",
+                        fontWeight: "500",
+                    },
+                }
+            );
+        }
     };
 
     return (
@@ -104,7 +148,7 @@ const AddMenuItemPage = () => {
                                     rows={4}
                                     required
                                     placeholder="Describe your delicious menu item..."
-                                    className="w-full p-4 rounded-lg border border-[#e1ddd4] bg-[#fffefa] text-sm text-[#29231e] outline-none focus:border-[#a94331] transition resize-none placeholder:text-[#aaa398]"
+                                    className="w-full p-2 rounded-lg border border-[#e1ddd4] bg-[#fffefa] text-sm text-[#29231e] outline-none focus:border-[#a94331] transition resize-none placeholder:text-[#aaa398]"
                                 />
                             </div>
 

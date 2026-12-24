@@ -76,16 +76,6 @@ const menuItems = [
 ];
 
 const AllMenu = () => {
-    const [favorites, setFavorites] = useState([]);
-
-    const toggleFavorite = (id) => {
-        setFavorites((prev) =>
-            prev.includes(id)
-                ? prev.filter((item) => item !== id)
-                : [...prev, id]
-        );
-    };
-
     return (
         <section className="bg-[#fffaf6] px-5 py-16 sm:px-8 lg:px-16">
             <div className="mx-auto max-w-330">
@@ -141,21 +131,12 @@ const AllMenu = () => {
 
                                 {/* Favorite */}
                                 <button
-                                    onClick={() => toggleFavorite(item.id)}
+
                                     aria-label="Toggle favorite"
-                                    className={`absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 shadow-sm transition hover:scale-110 ${
-                                        favorites.includes(item.id)
-                                            ? "text-[#cf4632]"
-                                            : "text-[#51483f]"
-                                    }`}
+                                    className={`absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 shadow-sm transition hover:scale-110`}
                                 >
                                     <Heart
                                         size={17}
-                                        fill={
-                                            favorites.includes(item.id)
-                                                ? "currentColor"
-                                                : "none"
-                                        }
                                     />
                                 </button>
                             </div>
