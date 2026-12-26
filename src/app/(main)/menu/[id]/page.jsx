@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, MapPin, Star, ShoppingCart } from 'lucide-react';
 import React from 'react';
+import Order from '@/components/Order';
 
 const MenuDetailsPage = async ({ params }) => {
     const { id } = await params;
@@ -28,7 +29,7 @@ const MenuDetailsPage = async ({ params }) => {
                 <div className="grid overflow-hidden rounded-3xl border border-[#eee5d9] bg-white shadow-sm md:grid-cols-2">
 
                     {/* Image */}
-                    <div className="relative min-h-[350px] md:min-h-[550px]">
+                    <div className="relative min-h-87.5 md:min-h-137.5]">
                         {singleMenu.imageUrl && (
                             <Image
                                 src={singleMenu.imageUrl}
@@ -76,10 +77,7 @@ const MenuDetailsPage = async ({ params }) => {
                             </p>
                         </div>
 
-                        <button className="flex w-full items-center justify-center gap-3 rounded-xl bg-[#a94331] px-6 py-4 font-semibold text-white transition hover:bg-[#873626]">
-                            <ShoppingCart size={20} />
-                            Order Now
-                        </button>
+                        <Order singleMenu={singleMenu}/>
 
                     </div>
                 </div>

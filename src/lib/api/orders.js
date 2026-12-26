@@ -26,3 +26,16 @@ export const getUserCarts = async (email) => {
     );
     return res.json()
 }
+
+export const getOrder = async () => {
+    const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_KEY}/orders`
+    )
+    return res.json()
+}
+export const getUser = async () => {
+    const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_KEY}/user`
+    )
+    return res.json()
+}

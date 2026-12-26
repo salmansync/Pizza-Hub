@@ -1,3 +1,4 @@
+
 import {
     SidebarProvider,
     SidebarTrigger,
@@ -11,7 +12,7 @@ export default function Layout({ children }) {
             <DashboardSidebar />
 
             <main className="flex-1 min-w-0 min-h-screen bg-[#fffaf6]">
-                <div className="p-4 border-b">
+                <div className="p-4 border-b border-[#e8e1da]">
                     <SidebarTrigger />
                 </div>
 

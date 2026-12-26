@@ -6,7 +6,7 @@ import { authClient, useSession } from '@/lib/auth-client';
 import Image from 'next/image';
 import { ChevronDown, LogOut, UserRound } from "lucide-react";
 import { useRouter } from 'next/navigation';
-const HeadButton = () => {
+const HeadButton = ({carts}) => {
     const [openProfile, setOpenProfile] = useState(false);
     const router = useRouter()
     const { data: session } = useSession()
@@ -16,7 +16,7 @@ const HeadButton = () => {
             <Link href="/cart" className="relative text-[#51483f]">
                 <ShoppingBag size={26} strokeWidth={2} />
                 <span className="absolute -top-2 -right-2 w-4.25 h-4.25 rounded-full bg-[#cf4632] text-white text-[10px] font-bold flex items-center justify-center">
-                    0
+                    {carts.length}
                 </span>
             </Link>
 

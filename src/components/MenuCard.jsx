@@ -48,7 +48,7 @@ const MenuCard = ({ menu }) => {
         const res = await createCart(cartDetails);
 
         if (res.insertedId) {
-            router.push()
+            router.refresh();
             toast.success('Added to Cart Successfully!', {
                 position: 'bottom-center',
                 autoClose: 4000,

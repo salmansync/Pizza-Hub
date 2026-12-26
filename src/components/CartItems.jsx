@@ -15,6 +15,7 @@ import { toast } from 'react-toastify';
 import { updateCart, deleteCart } from '@/lib/getActions/orders';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import OrderNow from './OrderNow';
 
 const CartItems = ({ initialCarts }) => {
     const [carts, setCarts] = useState(initialCarts);
@@ -48,6 +49,7 @@ const CartItems = ({ initialCarts }) => {
         }
     };
 
+
     const handleRemove = async (id) => {
         try {
             const result = await deleteCart(id);
@@ -56,13 +58,14 @@ const CartItems = ({ initialCarts }) => {
                 setCarts(current =>
                     current.filter(item => item._id !== id)
                 );
-                router.push()
+                router.refresh();
                 toast.success('Item removed from cart!');
             }
         } catch (error) {
             toast.error('Failed to remove item!');
         }
     };
+
 
     return (
         <>
@@ -224,12 +227,13 @@ const CartItems = ({ initialCarts }) => {
                             </span>
                         </div>
 
-                        <button
+                        {/* <button
 
                             className="flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-[#a94331] py-4 text-sm font-bold text-white opacity-60"
                         >
                             Proceed to Checkout
-                        </button>
+                        </button> */}
+                        <OrderNow carts={carts} subtotal={subtotal} />
                     </div>
                 </div>
             )}

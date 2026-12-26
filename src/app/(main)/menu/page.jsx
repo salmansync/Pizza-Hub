@@ -44,8 +44,8 @@ const MenuPage = async ({ searchParams }) => {
 
             <div className="mx-auto max-w-7xl flex flex-col gap-6">
 
-                <div className="bg-[#f5efe6] rounded-2xl px-7 py-10 md:px-[72px] md:py-16 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-                    <div className="max-w-[600px]">
+                <div className="bg-[#f5efe6] rounded-2xl px-7 py-10 md:px-18 md:py-16 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+                    <div className="max-w-150">
                         <p className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#b5452a] mb-4">
                             Made around the corner
                         </p>
@@ -59,12 +59,12 @@ const MenuPage = async ({ searchParams }) => {
 
                     {/* Right Pizza Badge */}
                     <div
-                        className="w-[120px] h-[120px] md:w-[168px] md:h-[168px] rounded-full bg-[#eedccf] flex items-center justify-center shrink-0"
+                        className="w-30 h-30 md:w-42 md:h-42 rounded-full bg-[#eedccf] flex items-center justify-center shrink-0"
                         aria-hidden="true"
                     >
                         <svg
                             viewBox="0 0 64 64"
-                            className="w-[52px] h-[52px] md:w-[72px] md:h-[72px] stroke-[#b5452a] fill-none"
+                            className="w-13 h-13 md:w-18 md:h-18 stroke-[#b5452a] fill-none"
                             strokeWidth="2.2"
                             strokeLinecap="round"
                             strokeLinejoin="round"
