@@ -66,7 +66,7 @@ const MenuDetailsPage = async ({ params }) => {
                 <div className="grid overflow-hidden rounded-3xl border border-[#eee5d9] bg-white shadow-sm md:grid-cols-2">
 
                     {/* Image Section */}
-                    <div className="relative min-h-[350px] md:min-h-[550px] bg-[#f5eee5]">
+                    <div className="relative min-h-87.5 md:min-h-137.5 bg-[#f5eee5]">
 
                         {imageUrl ? (
 

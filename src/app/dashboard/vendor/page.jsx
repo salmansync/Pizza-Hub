@@ -181,7 +181,7 @@ const VendorDashboardPage = () => {
             <div className="grid grid-cols-1 xl:grid-cols-[1.8fr_1.1fr] gap-5">
 
                 {/* Recent Orders */}
-                <div className="bg-white border border-[#e9e2d9] rounded-xl p-5 md:p-6 min-h-[275px]">
+                <div className="bg-white border border-[#e9e2d9] rounded-xl p-5 md:p-6 min-h-68.75">
 
                     <div className="flex items-center justify-between gap-3">
                         <div>
@@ -258,7 +258,7 @@ const VendorDashboardPage = () => {
                 </div>
 
                 {/* Premium Card */}
-                <div className="bg-[#a94030] rounded-xl p-6 md:p-7 text-[#fffaf0] flex flex-col justify-center min-h-[275px]">
+                <div className="bg-[#a94030] rounded-xl p-6 md:p-7 text-[#fffaf0] flex flex-col justify-center min-h-68.75">
                     <div className="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center mb-6">
                         <Sparkles size={23} />
                     </div>

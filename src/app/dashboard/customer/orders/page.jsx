@@ -227,7 +227,7 @@ const CustomerOrdersPage = () => {
     // Session Loading
     if (isPending || loading) {
         return (
-            <div className="flex min-h-[400px] items-center justify-center">
+            <div className="flex min-h-100 items-center justify-center">
                 <Loader2 className="h-8 w-8 animate-spin text-[#cf4632]" />
             </div>
         );
@@ -236,7 +236,7 @@ const CustomerOrdersPage = () => {
     // Login Required
     if (!email) {
         return (
-            <div className="flex min-h-[400px] flex-col items-center justify-center text-center">
+            <div className="flex min-h-100 flex-col items-center justify-center text-center">
 
                 <ShoppingBag className="mb-4 h-12 w-12 text-[#cf4632]" />
 

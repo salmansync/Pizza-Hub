@@ -447,7 +447,7 @@ const MenuItemsPage = () => {
 
             {/* Menu Items */}
             {loading ? (
-                <div className="flex min-h-[300px] items-center justify-center">
+                <div className="flex min-h-75 items-center justify-center">
                     <Loader2
                         size={35}
                         className="animate-spin text-[#cf4632]"
