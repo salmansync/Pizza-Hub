@@ -16,9 +16,12 @@ import {
 
 import { getMenu, getOrder, getUser } from "@/lib/api/orders";
 import AdminOrderSection from "@/app/components/AdminOrderSection";
+import AdminOverviewRefresh from "@/app/components/AdminOverviewRefresh";
+
+export const dynamic = "force-dynamic";
 
 const AdminPage = async () => {
-    // Load Database Data
+    // Load Fresh Database Data
     const [usersData, ordersData, menusData] = await Promise.all([
         getUser(),
         getOrder(),
@@ -29,20 +32,21 @@ const AdminPage = async () => {
     const orders = Array.isArray(ordersData) ? ordersData : [];
     const menus = Array.isArray(menusData) ? menusData : [];
 
-    // Calculate Statistics
+    // Statistics
     const totalUsers = users.length;
     const totalOrders = orders.length;
     const totalMenuItems = menus.length;
 
+    // Sort Orders by Latest Date
+    const sortedOrders = [...orders].sort((a, b) => {
+        return (
+            new Date(b.date || 0).getTime() -
+            new Date(a.date || 0).getTime()
+        );
+    });
+
     // Latest 10 Orders
-    const recentOrders = [...orders]
-        .sort((a, b) => {
-            return (
-                new Date(b.date || 0).getTime() -
-                new Date(a.date || 0).getTime()
-            );
-        })
-        .slice(0, 10);
+    const recentOrders = sortedOrders.slice(0, 10);
 
     // Statistics Cards
     const stats = [
@@ -103,6 +107,9 @@ const AdminPage = async () => {
 
     return (
         <main className="min-h-screen w-full bg-[#fffaf6] p-4 sm:p-6 lg:p-8">
+
+            {/* Refresh Overview Data */}
+            <AdminOverviewRefresh />
 
             {/* Page Header */}
             <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

@@ -9,26 +9,34 @@ import {
     User,
 } from "lucide-react";
 
-const filters = ["All", "Processing", "Confirm", "Delivered"];
+const filters = [
+    "All",
+    "Pending",
+    "Processing",
+    "Confirm",
+    "Delivered",
+    "Rejected / Cancelled",
+];
 
 const getStatus = (status) => {
     const value = status?.toLowerCase();
 
-    if (value === "confirmed" || value === "confirm") {
-        return "confirmed";
-    }
+    if (value === "confirmed" || value === "confirm") return "confirmed";
+    if (value === "delivered") return "delivered";
+    if (value === "processing") return "processing";
+    if (value === "rejected") return "rejected";
+    if (value === "cancelled" || value === "canceled") return "cancelled";
 
-    if (value === "delivered") {
-        return "delivered";
-    }
-
-    return "processing";
+    return "pending";
 };
 
 const statusStyles = {
+    pending: "bg-gray-100 text-gray-700",
     processing: "bg-yellow-100 text-yellow-700",
     confirmed: "bg-blue-100 text-blue-700",
     delivered: "bg-green-100 text-green-700",
+    rejected: "bg-red-100 text-red-700",
+    cancelled: "bg-red-100 text-red-700",
 };
 
 const AdminRecentOrders = ({ orders = [] }) => {
@@ -36,6 +44,10 @@ const AdminRecentOrders = ({ orders = [] }) => {
     const [search, setSearch] = useState("");
 
     // Status Counts
+    const pendingCount = orders.filter(
+        (order) => getStatus(order.orderStatus) === "pending"
+    ).length;
+
     const processingCount = orders.filter(
         (order) => getStatus(order.orderStatus) === "processing"
     ).length;
@@ -48,16 +60,29 @@ const AdminRecentOrders = ({ orders = [] }) => {
         (order) => getStatus(order.orderStatus) === "delivered"
     ).length;
 
+    const rejectedCount = orders.filter((order) =>
+        ["rejected", "cancelled"].includes(getStatus(order.orderStatus))
+    ).length;
+
     // Search and Filter
     const filteredOrders = useMemo(() => {
         return orders
             .filter((order) => {
                 const status = getStatus(order.orderStatus);
 
-                const matchesFilter =
-                    activeFilter === "All" ||
-                    (activeFilter === "Confirm" && status === "confirmed") ||
-                    status === activeFilter.toLowerCase();
+                let matchesFilter = true;
+
+                if (activeFilter === "Pending") {
+                    matchesFilter = status === "pending";
+                } else if (activeFilter === "Processing") {
+                    matchesFilter = status === "processing";
+                } else if (activeFilter === "Confirm") {
+                    matchesFilter = status === "confirmed";
+                } else if (activeFilter === "Delivered") {
+                    matchesFilter = status === "delivered";
+                } else if (activeFilter === "Rejected / Cancelled") {
+                    matchesFilter = ["rejected", "cancelled"].includes(status);
+                }
 
                 const searchValue = search.toLowerCase();
 
@@ -104,32 +129,40 @@ const AdminRecentOrders = ({ orders = [] }) => {
                 </div>
 
                 {/* Order Status Counts */}
-                <div className="flex flex-wrap gap-3">
+                <div className="flex flex-wrap items-center gap-2">
 
-                    {/* Processing */}
-                    <div className="flex items-center gap-2 rounded-lg bg-blue-50 px-3 py-2">
-                        <span className="h-2 w-2 rounded-full bg-blue-600" />
+                    <div className="flex items-center gap-2 rounded-lg bg-gray-100 px-3 py-2">
+                        <span className="h-2 w-2 rounded-full bg-gray-500" />
+                        <span className="text-xs font-semibold text-gray-700">
+                            Pending: {pendingCount}
+                        </span>
+                    </div>
 
-                        <span className="text-xs font-semibold text-blue-700">
+                    <div className="flex items-center gap-2 rounded-lg bg-yellow-50 px-3 py-2">
+                        <span className="h-2 w-2 rounded-full bg-yellow-500" />
+                        <span className="text-xs font-semibold text-yellow-700">
                             Processing: {processingCount}
                         </span>
                     </div>
 
-                    {/* Confirm */}
-                    <div className="flex items-center gap-2 rounded-lg bg-purple-50 px-3 py-2">
-                        <span className="h-2 w-2 rounded-full bg-purple-600" />
-
-                        <span className="text-xs font-semibold text-purple-700">
+                    <div className="flex items-center gap-2 rounded-lg bg-blue-50 px-3 py-2">
+                        <span className="h-2 w-2 rounded-full bg-blue-600" />
+                        <span className="text-xs font-semibold text-blue-700">
                             Confirm: {confirmCount}
                         </span>
                     </div>
 
-                    {/* Delivered */}
                     <div className="flex items-center gap-2 rounded-lg bg-green-50 px-3 py-2">
                         <span className="h-2 w-2 rounded-full bg-green-600" />
-
                         <span className="text-xs font-semibold text-green-700">
                             Delivered: {deliveredCount}
+                        </span>
+                    </div>
+
+                    <div className="flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2">
+                        <span className="h-2 w-2 rounded-full bg-red-600" />
+                        <span className="text-xs font-semibold text-red-700">
+                            Rejected / Cancelled: {rejectedCount}
                         </span>
                     </div>
 
@@ -173,7 +206,6 @@ const AdminRecentOrders = ({ orders = [] }) => {
             {/* Table */}
             <div className="overflow-x-auto">
                 <table className="w-full min-w-212.5 text-left">
-
                     <thead className="bg-[#fffaf6]">
                         <tr className="text-xs uppercase tracking-wider text-gray-500">
                             <th className="px-5 py-4">Order ID</th>
@@ -186,7 +218,6 @@ const AdminRecentOrders = ({ orders = [] }) => {
                     </thead>
 
                     <tbody className="divide-y divide-[#f5eee8]">
-
                         {filteredOrders.length > 0 ? (
                             filteredOrders.map((order) => {
                                 const status = getStatus(order.orderStatus);
@@ -196,14 +227,12 @@ const AdminRecentOrders = ({ orders = [] }) => {
                                         key={order._id}
                                         className="transition hover:bg-[#fffaf6]/70"
                                     >
-                                        {/* Order ID */}
                                         <td className="px-5 py-4">
                                             <span className="font-bold text-[#cf4632]">
                                                 #{order.orderNumber || "—"}
                                             </span>
                                         </td>
 
-                                        {/* Customer */}
                                         <td className="px-5 py-4">
                                             <div className="flex items-center gap-2">
                                                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#fce9df] text-[#cf4632]">
@@ -222,7 +251,6 @@ const AdminRecentOrders = ({ orders = [] }) => {
                                             </div>
                                         </td>
 
-                                        {/* Menu */}
                                         <td className="px-5 py-4">
                                             <div>
                                                 <p className="text-sm font-semibold text-[#51483f]">
@@ -235,30 +263,35 @@ const AdminRecentOrders = ({ orders = [] }) => {
                                             </div>
                                         </td>
 
-                                        {/* Amount */}
                                         <td className="px-5 py-4">
                                             <span className="text-sm font-bold text-[#51483f]">
                                                 ${Number(order.price || 0).toFixed(2)}
                                             </span>
                                         </td>
 
-                                        {/* Date */}
                                         <td className="px-5 py-4">
                                             <div className="flex items-center gap-2 text-sm text-gray-500">
                                                 <CalendarDays size={15} />
-
                                                 {order.date
                                                     ? new Date(order.date).toLocaleDateString()
                                                     : "N/A"}
                                             </div>
                                         </td>
 
-                                        {/* Status - Read Only */}
+                                        {/* Read Only Status */}
                                         <td className="px-5 py-4">
                                             <span
-                                                className={`w-fit rounded-full px-3 py-1 text-xs font-bold capitalize ${statusStyles[status]}`}
+                                                className={`w-fit rounded-full px-3 py-1 text-xs font-bold capitalize ${
+                                                    statusStyles[status]
+                                                }`}
                                             >
-                                                {status}
+                                                {status === "confirmed"
+                                                    ? "Confirm"
+                                                    : status === "rejected"
+                                                        ? "Rejected"
+                                                        : status === "cancelled"
+                                                            ? "Cancelled"
+                                                            : status}
                                             </span>
                                         </td>
                                     </tr>
@@ -284,7 +317,6 @@ const AdminRecentOrders = ({ orders = [] }) => {
                                 </td>
                             </tr>
                         )}
-
                     </tbody>
                 </table>
             </div>
@@ -303,7 +335,6 @@ const AdminRecentOrders = ({ orders = [] }) => {
                     orders
                 </p>
             </div>
-
         </div>
     );
 };

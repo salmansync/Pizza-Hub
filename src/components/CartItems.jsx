@@ -19,6 +19,7 @@ import OrderNow from './OrderNow';
 
 const CartItems = ({ initialCarts }) => {
     const [carts, setCarts] = useState(initialCarts);
+    console.log("ACTUAL CART DATA:", JSON.stringify(initialCarts, null, 2));
     const router = useRouter()
     const subtotal = carts.reduce(
         (total, item) =>

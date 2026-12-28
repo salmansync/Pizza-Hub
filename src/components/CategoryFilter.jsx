@@ -1,5 +1,8 @@
-'use client'
-import React, { useState } from 'react';
+
+'use client';
+
+import React from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import MenuCard from './MenuCard';
 
 const categories = [
@@ -12,12 +15,37 @@ const categories = [
     'Beverages & Desserts',
 ];
 
-const CategoryFilter = ({ filteredMenus }) => {
-    const [activeCategory, setActiveCategory] = useState('All');
+const CategoryFilter = ({ filteredMenus = [] }) => {
+    const router = useRouter();
+    const searchParams = useSearchParams();
+
+    const urlCategory = searchParams.get('category') || 'All';
+
+    const activeCategory = categories.find(
+        category => category.toLowerCase() === urlCategory.toLowerCase()
+    ) || 'All';
+
+    const handleCategory = (category) => {
+        const params = new URLSearchParams(searchParams.toString());
+
+        if (category === 'All') {
+            params.delete('category');
+        } else {
+            params.set('category', category);
+        }
+
+        const query = params.toString();
+
+        router.push(query ? `/menu?${query}` : '/menu', {
+            scroll: false,
+        });
+    };
 
     const categoryMenus = activeCategory === 'All'
         ? filteredMenus
-        : filteredMenus.filter(menu => menu.category === activeCategory);
+        : filteredMenus.filter(
+            menu => menu.category?.toLowerCase() === activeCategory.toLowerCase()
+        );
 
     return (
         <>
@@ -25,11 +53,13 @@ const CategoryFilter = ({ filteredMenus }) => {
                 {categories.map(category => (
                     <button
                         key={category}
-                        onClick={() => setActiveCategory(category)}
-                        className={`rounded-full border px-5 py-2.5 text-sm font-semibold transition ${activeCategory === category
-                            ? 'border-[#a94331] bg-[#a94331] text-white'
-                            : 'border-[#e8ddd1] bg-white text-[#51483f] hover:bg-[#a94331] hover:text-white'
-                            }`}
+                        type="button"
+                        onClick={() => handleCategory(category)}
+                        className={`rounded-full border px-5 py-2.5 text-sm font-semibold transition ${
+                            activeCategory === category
+                                ? 'border-[#a94331] bg-[#a94331] text-white'
+                                : 'border-[#e8ddd1] bg-white text-[#51483f] hover:bg-[#a94331] hover:text-white'
+                        }`}
                     >
                         {category}
                     </button>
@@ -44,36 +74,22 @@ const CategoryFilter = ({ filteredMenus }) => {
                 </div>
 
                 {categoryMenus.length === 0 && (
-                    <div className="flex flex-col items-center justify-center py-20 px-5 text-center">
+                    <div className="flex flex-col items-center justify-center px-5 py-20 text-center">
                         <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-[#f5e9df]">
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                width="38"
-                                height="38"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="#a94331"
-                                strokeWidth="1.6"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            >
-                                <path d="M12 2 2.5 20h19L12 2Z" />
-                                <path d="M12 8v5" />
-                                <path d="M12 16h.01" />
-                            </svg>
+                            <span className="text-3xl text-[#a94331]">!</span>
                         </div>
 
                         <h3 className="mb-2 font-serif text-2xl font-semibold text-[#29231f]">
-                            No Pizzas Found!
+                            No Menu Items Found!
                         </h3>
 
                         <p className="max-w-md text-sm leading-relaxed text-[#81766c]">
                             Sorry, we couldnt find any menu items in this category.
-                            Try exploring another category to discover something delicious!
                         </p>
 
                         <button
-                            onClick={() => setActiveCategory('All')}
+                            type="button"
+                            onClick={() => handleCategory('All')}
                             className="mt-6 rounded-full bg-[#a94331] px-7 py-3 text-sm font-semibold text-white transition hover:bg-[#873626]"
                         >
                             Explore All Menu

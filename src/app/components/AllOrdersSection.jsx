@@ -18,15 +18,25 @@ import { updateOrderStatus } from "@/lib/getActions/orders";
 
 const filters = [
     { label: "All", value: "all" },
+    { label: "Pending", value: "pending" },
     { label: "Processing", value: "processing" },
     { label: "Confirm", value: "confirmed" },
     { label: "Delivered", value: "delivered" },
+    { label: "Rejected / Cancelled", value: "rejected" },
 ];
 
 const statusStyles = {
+    pending: "bg-yellow-50 text-yellow-600 border-yellow-200",
     processing: "bg-orange-50 text-orange-600 border-orange-200",
     confirmed: "bg-blue-50 text-blue-600 border-blue-200",
     delivered: "bg-green-50 text-green-600 border-green-200",
+    rejected: "bg-red-50 text-red-600 border-red-200",
+    cancelled: "bg-red-50 text-red-600 border-red-200",
+    canceled: "bg-red-50 text-red-600 border-red-200",
+};
+
+const getStatus = (status) => {
+    return status?.toLowerCase() || "pending";
 };
 
 const AllOrdersSection = ({ orders = [] }) => {
@@ -39,15 +49,15 @@ const AllOrdersSection = ({ orders = [] }) => {
     const totalOrders = orderList.length;
 
     const processingOrders = orderList.filter(
-        (order) => order.orderStatus?.toLowerCase() === "processing"
+        (order) => getStatus(order.orderStatus) === "processing"
     ).length;
 
     const confirmedOrders = orderList.filter(
-        (order) => order.orderStatus?.toLowerCase() === "confirmed"
+        (order) => getStatus(order.orderStatus) === "confirmed"
     ).length;
 
     const deliveredOrders = orderList.filter(
-        (order) => order.orderStatus?.toLowerCase() === "delivered"
+        (order) => getStatus(order.orderStatus) === "delivered"
     ).length;
 
     const stats = [
@@ -81,11 +91,13 @@ const AllOrdersSection = ({ orders = [] }) => {
     const filteredOrders = useMemo(() => {
         return [...orderList]
             .filter((order) => {
-                const status =
-                    order.orderStatus?.toLowerCase() || "processing";
+                const status = getStatus(order.orderStatus);
 
                 const matchesFilter =
-                    activeFilter === "all" || status === activeFilter;
+                    activeFilter === "all" ||
+                    (activeFilter === "rejected" &&
+                        ["rejected", "cancelled", "canceled"].includes(status)) ||
+                    status === activeFilter;
 
                 const searchText = search.toLowerCase();
 
@@ -124,7 +136,7 @@ const AllOrdersSection = ({ orders = [] }) => {
 
             toast.success("Order status updated successfully!");
         } catch (error) {
-            console.error(error);
+            console.error("Order status update error:", error);
             toast.error(error.message || "Failed to update order status");
         } finally {
             setUpdatingId(null);
@@ -144,6 +156,21 @@ const AllOrdersSection = ({ orders = [] }) => {
             month: "short",
             year: "numeric",
         });
+    };
+
+    // Filter Count
+    const getFilterCount = (filterValue) => {
+        if (filterValue === "all") return totalOrders;
+
+        return orderList.filter((order) => {
+            const status = getStatus(order.orderStatus);
+
+            if (filterValue === "rejected") {
+                return ["rejected", "cancelled", "canceled"].includes(status);
+            }
+
+            return status === filterValue;
+        }).length;
     };
 
     return (
@@ -237,6 +264,7 @@ const AllOrdersSection = ({ orders = [] }) => {
                     {filters.map((filter) => (
                         <button
                             key={filter.value}
+                            type="button"
                             onClick={() => setActiveFilter(filter.value)}
                             className={`rounded-lg px-4 py-2 text-sm font-medium transition ${
                                 activeFilter === filter.value
@@ -245,16 +273,9 @@ const AllOrdersSection = ({ orders = [] }) => {
                             }`}
                         >
                             {filter.label}
+
                             <span className="ml-2">
-                                (
-                                {filter.value === "all"
-                                    ? totalOrders
-                                    : orderList.filter(
-                                          (order) =>
-                                              order.orderStatus?.toLowerCase() ===
-                                              filter.value
-                                      ).length}
-                                )
+                                ({getFilterCount(filter.value)})
                             </span>
                         </button>
                     ))}
@@ -271,6 +292,7 @@ const AllOrdersSection = ({ orders = [] }) => {
                     </p>
 
                     <button
+                        type="button"
                         onClick={() => {
                             setSearch("");
                             setActiveFilter("all");
@@ -287,41 +309,19 @@ const AllOrdersSection = ({ orders = [] }) => {
                     <table className="w-full min-w-237.5 text-left">
                         <thead>
                             <tr className="border-y border-[#f1e5dc] bg-[#fffaf6] text-xs uppercase tracking-wider text-gray-500">
-                                <th className="px-4 py-4 font-semibold">
-                                    Order ID
-                                </th>
-
-                                <th className="px-4 py-4 font-semibold">
-                                    Customer
-                                </th>
-
-                                <th className="px-4 py-4 font-semibold">
-                                    Menu Item
-                                </th>
-
-                                <th className="px-4 py-4 font-semibold">
-                                    Date
-                                </th>
-
-                                <th className="px-4 py-4 font-semibold">
-                                    Amount
-                                </th>
-
-                                <th className="px-4 py-4 font-semibold">
-                                    Status
-                                </th>
-
-                                <th className="px-4 py-4 font-semibold">
-                                    Update Status
-                                </th>
+                                <th className="px-4 py-4 font-semibold">Order ID</th>
+                                <th className="px-4 py-4 font-semibold">Customer</th>
+                                <th className="px-4 py-4 font-semibold">Menu Item</th>
+                                <th className="px-4 py-4 font-semibold">Date</th>
+                                <th className="px-4 py-4 font-semibold">Amount</th>
+                                <th className="px-4 py-4 font-semibold">Status</th>
+                                <th className="px-4 py-4 font-semibold">Update Status</th>
                             </tr>
                         </thead>
 
                         <tbody className="divide-y divide-[#f1e5dc]">
                             {filteredOrders.map((order) => {
-                                const status =
-                                    order.orderStatus?.toLowerCase() ||
-                                    "processing";
+                                const status = getStatus(order.orderStatus);
 
                                 return (
                                     <tr
@@ -345,8 +345,7 @@ const AllOrdersSection = ({ orders = [] }) => {
 
                                                 <div>
                                                     <p className="font-semibold text-[#51483f]">
-                                                        {order.details?.name ||
-                                                            "Customer"}
+                                                        {order.details?.name || "Customer"}
                                                     </p>
 
                                                     <p className="mt-1 flex items-center gap-1 text-xs text-gray-500">
@@ -394,7 +393,9 @@ const AllOrdersSection = ({ orders = [] }) => {
                                                     statusStyles.processing
                                                 }`}
                                             >
-                                                {status}
+                                                {status === "rejected"
+                                                    ? "Rejected / Cancelled"
+                                                    : status}
                                             </span>
                                         </td>
 
@@ -409,19 +410,13 @@ const AllOrdersSection = ({ orders = [] }) => {
                                                         e.target.value
                                                     )
                                                 }
-                                                className="w-36 rounded-lg border border-[#f1e5dc] bg-white px-3 py-2 text-sm text-[#51483f] outline-none transition focus:border-[#cf4632] disabled:cursor-not-allowed disabled:opacity-50"
+                                                className="w-40 rounded-lg border border-[#f1e5dc] bg-white px-3 py-2 text-sm text-[#51483f] outline-none transition focus:border-[#cf4632] disabled:cursor-not-allowed disabled:opacity-50"
                                             >
-                                                <option value="processing">
-                                                    Processing
-                                                </option>
-
-                                                <option value="confirmed">
-                                                    Confirm
-                                                </option>
-
-                                                <option value="delivered">
-                                                    Delivered
-                                                </option>
+                                                <option value="pending">Pending</option>
+                                                <option value="processing">Processing</option>
+                                                <option value="confirmed">Confirm</option>
+                                                <option value="delivered">Delivered</option>
+                                                <option value="rejected">Rejected / Cancelled</option>
                                             </select>
 
                                             {updatingId === order._id && (

@@ -4,8 +4,11 @@ import { ImagePlus, ArrowRight } from "lucide-react";
 import { createMenu } from "@/lib/getActions/orders";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
+import { useSession } from "@/lib/auth-client";
 
 const AddMenuItemPage = () => {
+    const {data: session} = useSession()
+    const email = session?.user?.email
     const categories = [
         "Classic Pizzas",
         "Vegetarian Pizzas",
@@ -20,7 +23,11 @@ const AddMenuItemPage = () => {
         // Connect your API here
         const formData = new FormData(e.currentTarget)
         const menuData = Object.fromEntries(formData.entries())
-        const res = await createMenu(menuData)
+        const menuDetails = {
+            menuData,
+            email
+        }
+        const res = await createMenu(menuDetails)
         console.log('menudata', res);
 
         if (res.insertedId) {

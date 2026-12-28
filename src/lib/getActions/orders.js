@@ -90,19 +90,26 @@ export const deleteCart = async (id) => {
 
 // Orders 
 
+
 export const createOrder = async (orderDetails) => {
     const res = await fetch(
         `${process.env.NEXT_PUBLIC_API_KEY}/orders`,
         {
-            method: 'POST',
+            method: "POST",
             headers: {
-                'Content-Type': 'application/json'
+                "Content-Type": "application/json",
             },
-            body: JSON.stringify(orderDetails)
+            body: JSON.stringify(orderDetails),
         }
     );
 
-    return res.json();
+    const data = await res.json();
+
+    if (!res.ok) {
+        throw new Error(data.message || "Failed to create order");
+    }
+
+    return data;
 };
 
 //update order 
@@ -118,12 +125,13 @@ export const updateOrderStatus = async (id, orderStatus) => {
         }
     );
 
+    const data = await res.json();
+
     if (!res.ok) {
-        const error = await res.json();
-        throw new Error(error.message || "Failed to update order status");
+        throw new Error(data.message || "Failed to update order status");
     }
 
-    return res.json();
+    return data;
 };
 
 // update user
@@ -155,6 +163,32 @@ export const deleteUser = async (id) => {
 
     if (!res.ok) {
         throw new Error(data.message || "Failed to delete user");
+    }
+
+    return data;
+};
+
+
+
+export const updateVendorOrderStatus = async (id, email, orderStatus) => {
+    const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_KEY}/vendor/orders/${id}`,
+        {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+                email,
+                orderStatus,
+            }),
+        }
+    );
+
+    const data = await res.json();
+
+    if (!res.ok) {
+        throw new Error(data.message || "Failed to update order");
     }
 
     return data;

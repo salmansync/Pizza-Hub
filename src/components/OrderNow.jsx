@@ -1,7 +1,7 @@
 
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ShoppingCart, Loader2 } from "lucide-react";
 
@@ -35,10 +35,90 @@ const OrderNow = ({ singleMenu, carts = [], subtotal }) => {
 
     const isCartOrder = Array.isArray(carts) && carts.length > 0;
 
-    const totalPrice = isCartOrder
-        ? Number(subtotal || 0)
-        : Number(singleMenu?.price || 0);
+    // Normalize single menu
+    const menu = singleMenu?.menuData
+        ? { ...singleMenu, ...singleMenu.menuData }
+        : singleMenu;
 
+    // Normalize cart items
+    const orderItems = useMemo(() => {
+        if (isCartOrder) {
+            return carts.map((item) => {
+                const details =
+                    item.cartDetails ||
+                    item.menuData ||
+                    item;
+
+                return {
+                    menuId: String(
+                        item.menuId ||
+                        item._id ||
+                        item.menu?._id ||
+                        ""
+                    ),
+                    name: details.name || item.name || "Menu Item",
+                    category: details.category || item.category || "",
+                    description:
+                        details.description || item.description || "",
+                    imageUrl: details.imageUrl || item.imageUrl || "",
+                    location: details.location || item.location || "",
+                    price: Number(details.price ?? item.price ?? 0),
+                    quantity: Number(details.quantity ?? item.quantity ?? 1),
+                };
+            });
+        }
+
+        if (menu) {
+            return [
+                {
+                    menuId: String(menu._id || ""),
+                    name: menu.name || "Menu Item",
+                    category: menu.category || "",
+                    description: menu.description || "",
+                    imageUrl: menu.imageUrl || "",
+                    location: menu.location || "",
+                    price: Number(menu.price || 0),
+                    quantity: 1,
+                },
+            ];
+        }
+
+        return [];
+    }, [carts, isCartOrder, menu]);
+
+    // Calculate total from actual items
+    const calculatedTotal = orderItems.reduce((total, item) => {
+        return total + item.price * item.quantity;
+    }, 0);
+
+    const totalPrice = isCartOrder
+        ? (
+            Number.isFinite(Number(subtotal)) &&
+            subtotal !== undefined &&
+            subtotal !== null
+                ? Number(subtotal)
+                : calculatedTotal
+        )
+        : calculatedTotal;
+
+    // Actual menu names
+    const menuName = orderItems
+        .map((item) => item.name)
+        .filter(Boolean)
+        .join(", ");
+
+    // Locations
+    const locations = [
+        ...new Set(
+            orderItems
+                .map((item) => item.location)
+                .filter(Boolean)
+        ),
+    ];
+
+    const location = locations.join(", ");
+
+    // Place Order
     const handleOrder = async (e) => {
         e.preventDefault();
 
@@ -54,13 +134,18 @@ const OrderNow = ({ singleMenu, carts = [], subtotal }) => {
             return;
         }
 
-        if (!isCartOrder && !singleMenu) {
-            toast.error("Menu information not found!");
+        if (orderItems.length === 0) {
+            toast.error("No menu items found!");
             return;
         }
 
-        if (isCartOrder && carts.length === 0) {
-            toast.error("Your cart is empty!");
+        if (orderItems.some((item) => !item.name || item.price <= 0)) {
+            toast.error("Menu name or price is missing. Please check your cart!");
+            return;
+        }
+
+        if (totalPrice <= 0) {
+            toast.error("Invalid order amount!");
             return;
         }
 
@@ -70,48 +155,28 @@ const OrderNow = ({ singleMenu, carts = [], subtotal }) => {
             const formData = new FormData(e.currentTarget);
             const details = Object.fromEntries(formData.entries());
 
-            // Cart items or Single menu
-            const orderItems = isCartOrder
-                ? carts.map((item) => ({
-                    menuId: item.menuId || item._id,
-                    name: item.name,
-                    category: item.category,
-                    description: item.description || "",
-                    imageUrl: item.imageUrl,
-                    location: item.location,
-                    price: Number(item.price),
-                    quantity: Number(item.quantity || 1),
-                    itemTotal:
-                        Number(item.price) * Number(item.quantity || 1),
-                }))
-                : [
-                    {
-                        menuId: singleMenu._id,
-                        name: singleMenu.name,
-                        category: singleMenu.category,
-                        description: singleMenu.description || "",
-                        imageUrl: singleMenu.imageUrl,
-                        location: singleMenu.location,
-                        price: Number(singleMenu.price),
-                        quantity: 1,
-                        itemTotal: Number(singleMenu.price),
-                    },
-                ];
-
             const orderDetails = {
                 details,
                 email,
+
+                // Actual ordered menu information
                 items: orderItems,
+
+                // Order summary
+                menuName,
                 totalPrice,
+                price: totalPrice,
+                location,
+
+                // Order status
                 orderStatus: "processing",
                 paymentStatus: "pending",
+
                 date: new Date().toISOString(),
                 paymentMethod: details.paymentMethod,
-                menuName: isCartOrder
-                    ? `${carts.length} Items`
-                    : singleMenu.name,
-                price: totalPrice,
             };
+
+            console.log("Order Data:", orderDetails);
 
             const res = await createOrder(orderDetails);
 
@@ -123,16 +188,18 @@ const OrderNow = ({ singleMenu, carts = [], subtotal }) => {
 
                 setOpen(false);
 
-                // Cart order হলে cart clear করার API/function
-                if (isCartOrder) {
-                    // এখানে তোমার existing cart delete API connect করতে হবে।
-                }
             } else {
                 toast.error(res?.message || "Order placement failed!");
             }
+
         } catch (error) {
             console.error("Order error:", error);
-            toast.error("Something went wrong while placing your order!");
+
+            toast.error(
+                error.message ||
+                "Something went wrong while placing your order!"
+            );
+
         } finally {
             setLoading(false);
         }
@@ -143,7 +210,7 @@ const OrderNow = ({ singleMenu, carts = [], subtotal }) => {
             <DialogTrigger
                 render={
                     <Button
-                        disabled={loading || (!singleMenu && !isCartOrder)}
+                        disabled={loading || orderItems.length === 0}
                         className="flex w-full items-center justify-center gap-3 rounded-xl bg-[#a94331] px-6 py-6 font-semibold text-white transition hover:bg-[#873626]"
                     >
                         <ShoppingCart size={20} />
@@ -152,7 +219,7 @@ const OrderNow = ({ singleMenu, carts = [], subtotal }) => {
                 }
             />
 
-            <DialogContent className="sm:max-w-sm max-h-[90vh] overflow-y-auto">
+            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-sm">
 
                 <form onSubmit={handleOrder}>
 
@@ -168,25 +235,41 @@ const OrderNow = ({ singleMenu, carts = [], subtotal }) => {
 
                     {/* Order Summary */}
                     <div className="my-5 rounded-xl bg-[#fffaf6] p-4">
-                        <div className="flex justify-between text-sm">
-                            <span className="text-gray-500">
-                                {isCartOrder
-                                    ? `Items (${carts.length})`
-                                    : "Menu Item"}
-                            </span>
 
-                            <span className="font-semibold text-[#51483f]">
-                                ${totalPrice.toFixed(2)}
-                            </span>
+                        <p className="mb-3 text-sm font-semibold text-[#51483f]">
+                            Order Items
+                        </p>
+
+                        <div className="space-y-3">
+                            {orderItems.map((item, index) => (
+                                <div
+                                    key={`${item.menuId}-${index}`}
+                                    className="flex justify-between gap-3 text-sm"
+                                >
+                                    <div>
+                                        <p className="font-semibold text-[#51483f]">
+                                            {item.name}
+                                        </p>
+
+                                        <p className="text-xs text-gray-500">
+                                            ৳{item.price.toLocaleString("en-BD")} × {item.quantity}
+                                        </p>
+                                    </div>
+
+                                    <p className="shrink-0 font-semibold text-[#51483f]">
+                                        ৳{(item.price * item.quantity).toLocaleString("en-BD")}
+                                    </p>
+                                </div>
+                            ))}
                         </div>
 
-                        <div className="mt-3 flex justify-between">
+                        <div className="mt-4 flex justify-between border-t border-[#e8d8ca] pt-3">
                             <span className="font-bold text-[#51483f]">
                                 Total
                             </span>
 
-                            <span className="font-bold text-xl text-[#a94331]">
-                                ${totalPrice.toFixed(2)}
+                            <span className="text-xl font-bold text-[#a94331]">
+                                ৳{totalPrice.toLocaleString("en-BD")}
                             </span>
                         </div>
                     </div>
@@ -203,6 +286,7 @@ const OrderNow = ({ singleMenu, carts = [], subtotal }) => {
                                 id="customer-name"
                                 name="name"
                                 placeholder="Enter your full name"
+                                defaultValue={session?.user?.name || ""}
                                 required
                             />
                         </Field>
@@ -254,7 +338,6 @@ const OrderNow = ({ singleMenu, carts = [], subtotal }) => {
 
                         {/* Payment */}
                         <div className="space-y-3">
-
                             <Label className="text-sm font-semibold text-[#51483f]">
                                 Select Payment Method
                             </Label>
@@ -301,7 +384,6 @@ const OrderNow = ({ singleMenu, carts = [], subtotal }) => {
 
                                 <span className="text-2xl">💳</span>
                             </label>
-
                         </div>
 
                     </FieldGroup>

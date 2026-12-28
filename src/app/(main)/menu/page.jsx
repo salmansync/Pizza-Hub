@@ -1,63 +1,78 @@
 
 import CategoryFilter from '@/components/CategoryFilter';
-import MenuCard from '@/components/MenuCard';
 import SearchFilter from '@/components/SearchFilter';
 import { getMenu } from '@/lib/api/orders';
-import { ChevronDown, MapPin } from 'lucide-react';
-import React from 'react';
 
 const MenuPage = async ({ searchParams }) => {
     const search = await searchParams;
 
-    const query = new URLSearchParams(search).toString();
+    const result = await getMenu();
 
-    const menus = await getMenu(query);
+    const menus = Array.isArray(result)
+        ? result
+        : Array.isArray(result?.menus)
+            ? result.menus
+            : [];
 
-    const filteredMenus = menus
+    const normalizedMenus = menus.map(item => ({
+        ...item,
+        ...(item.menuData || {}),
+        _id: item._id,
+    }));
+
+    const filteredMenus = normalizedMenus
         .filter(item => {
-            const searchMatch = item.name
-                .toLowerCase()
-                .includes(search.search?.toLowerCase() || '');
+            const searchValue = (search.search || '').toLowerCase().trim();
+
+            const searchMatch =
+                !searchValue ||
+                (item.name || '').toLowerCase().includes(searchValue) ||
+                (item.category || '').toLowerCase().includes(searchValue) ||
+                (item.description || '').toLowerCase().includes(searchValue);
 
             const locationMatch =
                 !search.location ||
                 search.location === 'all' ||
                 item.location === search.location;
 
-            return searchMatch && locationMatch;
+            const categoryMatch =
+                !search.category ||
+                item.category?.toLowerCase() === search.category.toLowerCase();
+
+            return searchMatch && locationMatch && categoryMatch;
         })
         .sort((a, b) => {
             if (search.sort === 'low-to-high') {
-                return Number(a.price) - Number(b.price);
+                return Number(a.price || 0) - Number(b.price || 0);
             }
 
             if (search.sort === 'high-to-low') {
-                return Number(b.price) - Number(a.price);
+                return Number(b.price || 0) - Number(a.price || 0);
             }
 
             return 0;
         });
-
-
     return (
         <section className="min-h-screen bg-[#fdfaf5] text-[#1c1917] py-10 px-5">
 
             <div className="mx-auto max-w-7xl flex flex-col gap-6">
 
                 <div className="bg-[#f5efe6] rounded-2xl px-7 py-10 md:px-18 md:py-16 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+
                     <div className="max-w-150">
                         <p className="text-[11px] font-bold tracking-[0.14em] uppercase text-[#b5452a] mb-4">
                             Made around the corner
                         </p>
+
                         <h1 className="font-serif text-4xl sm:text-5xl md:text-[56px] font-medium leading-[1.12] tracking-[-0.02em] text-[#1c1917] mb-4">
                             Find your <em className="italic text-[#b5452a] font-medium">perfect pie.</em>
                         </h1>
+
                         <p className="text-[15px] leading-relaxed text-[#57534e]">
                             Good things are baking at an independent pizzeria near you.
                         </p>
                     </div>
 
-                    {/* Right Pizza Badge */}
                     <div
                         className="w-30 h-30 md:w-42 md:h-42 rounded-full bg-[#eedccf] flex items-center justify-center shrink-0"
                         aria-hidden="true"
@@ -79,10 +94,10 @@ const MenuPage = async ({ searchParams }) => {
                     </div>
                 </div>
 
-                {/* Search & Filter Controls */}
-                <SearchFilter menus={menus} />
+               <SearchFilter menus={normalizedMenus} />
+
                 <CategoryFilter filteredMenus={filteredMenus} />
-                {/* ২য় অংশ: আপনার দেওয়া Menu Grid Div */}
+
             </div>
         </section>
     );
