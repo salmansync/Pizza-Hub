@@ -1,5 +1,5 @@
 
-import { getSignleMenu } from "@/lib/api/orders";
+import { getSignleMenu } from "@/lib/api/menuAccess";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -17,7 +17,49 @@ const MenuDetailsPage = async ({ params }) => {
 
     const { id } = await params;
 
-    const response = await getSignleMenu(id);
+    let response;
+
+try {
+    response = await getSignleMenu(id);
+
+} catch (error) {
+
+    if (error.status === 403) {
+        return (
+            <div className="flex min-h-screen items-center justify-center bg-[#fffaf6] px-5">
+                <div className="max-w-lg rounded-2xl border border-orange-100 bg-white p-10 text-center shadow-lg">
+
+                    <h2 className="mb-3 text-2xl font-bold text-[#51483f]">
+                        Premium Access Required
+                    </h2>
+
+                    <p className="mb-6 text-gray-500">
+                        This menu is available to Premium Members only.
+                        Upgrade your membership to explore all PizzaHub menus.
+                    </p>
+
+                    <Link
+                        href="/dashboard/customer/subscription"
+                        className="inline-block rounded-xl bg-[#cf4632] px-7 py-3 font-semibold text-white transition hover:bg-[#b93625]"
+                    >
+                        Unlock All Menus · ৳499
+                    </Link>
+
+                </div>
+            </div>
+        );
+    }
+
+    if (error.status === 404) {
+        return (
+            <div className="py-20 text-center text-xl">
+                Menu not found!
+            </div>
+        );
+    }
+
+    throw error;
+}
 
     // Support both nested and flat data
     const singleMenu = response?.menuData

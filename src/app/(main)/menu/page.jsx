@@ -1,10 +1,20 @@
 
 import CategoryFilter from '@/components/CategoryFilter';
 import SearchFilter from '@/components/SearchFilter';
-import { getMenu } from '@/lib/api/orders';
+import { getMenu } from "@/lib/api/menuAccess";
+import { auth } from "@/lib/auth";
+import { headers } from "next/headers";
 
 const MenuPage = async ({ searchParams }) => {
     const search = await searchParams;
+    const session = await auth.api.getSession({
+        headers: await headers(),
+    });
+
+    const hasFullAccess =
+        session?.user?.premium === true ||
+        session?.user?.role === "vendor" ||
+        session?.user?.role === "admin";
 
     const result = await getMenu();
 
@@ -94,9 +104,12 @@ const MenuPage = async ({ searchParams }) => {
                     </div>
                 </div>
 
-               <SearchFilter menus={normalizedMenus} />
+                <SearchFilter menus={normalizedMenus} />
 
-                <CategoryFilter filteredMenus={filteredMenus} />
+                <CategoryFilter
+                    filteredMenus={filteredMenus}
+                    hasFullAccess={hasFullAccess}
+                />
 
             </div>
         </section>

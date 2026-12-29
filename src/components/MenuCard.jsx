@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -13,10 +12,9 @@ import Link from "next/link";
 import React from "react";
 
 import { useSession } from "@/lib/auth-client";
-import { createCart } from "@/lib/getActions/orders";
-
-import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
+
+import { handleCart } from "@/lib/utils/handleCart";
 
 const MenuCard = ({ menu }) => {
 
@@ -36,68 +34,7 @@ const MenuCard = ({ menu }) => {
 
     const user = session?.user;
 
-    const isVendor = user?.role === "vendor";
-
     const router = useRouter();
-
-    // Add to Cart
-    const handleCart = async () => {
-
-        if (!user?.email) {
-            toast.error("Please login first to add items to cart!");
-            return;
-        }
-
-        if (isVendor) {
-            toast.error("Vendors cannot add items to cart!");
-            return;
-        }
-
-        const cartDetails = {
-            menuId: menu._id.toString(),
-
-            name: name || "",
-            price: Number(price) || 0,
-            imageUrl: imageUrl || "",
-            category: category || "",
-            description: description || "",
-            location: location || "",
-
-            email: user.email,
-            quantity: 1,
-        };
-
-        try {
-
-            const res = await createCart(cartDetails);
-
-            if (res.insertedId || res.success) {
-
-                router.refresh();
-
-                toast.success("Added to Cart Successfully!", {
-                    position: "bottom-center",
-                    autoClose: 4000,
-                    style: {
-                        background: "#166534",
-                        color: "#ffffff",
-                        border: "1px solid #22c55e",
-                        borderRadius: "12px",
-                        width: "420px",
-                        minHeight: "65px",
-                    },
-                });
-            }
-
-        } catch (error) {
-
-            console.error("Cart error:", error);
-
-            toast.error(
-                error.message || "Failed to add item to cart!"
-            );
-        }
-    };
 
     // Safe price formatting
     const formattedPrice = Number(price);
@@ -122,6 +59,7 @@ const MenuCard = ({ menu }) => {
                     </div>
                 )}
 
+                {/* Category */}
                 <span className="absolute left-4 top-4 rounded-full bg-[#a94331] px-4 py-1.5 text-xs font-semibold text-white shadow-md">
                     {category}
                 </span>
@@ -131,7 +69,7 @@ const MenuCard = ({ menu }) => {
                     <div className="absolute right-4 top-4 flex items-center gap-2">
 
                         <button
-                            onClick={handleCart}
+                            onClick={() => handleCart(menu, user, router)}
                             type="button"
                             aria-label="Add to cart"
                             className="flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-[#a94331] shadow-md transition hover:bg-[#a94331] hover:text-white"

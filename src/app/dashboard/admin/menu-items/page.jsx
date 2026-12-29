@@ -16,19 +16,25 @@ import {
     X,
     Save,
     RefreshCw,
-    Store,
     User,
 } from "lucide-react";
 
 import { toast } from "react-toastify";
-import { getMenu } from "@/lib/api/orders";
+
+import {
+    getAdminMenus
+} from "@/lib/getActions/adminMenus";
 
 import {
     updateMenu,
     deleteMenu,
 } from "@/lib/getActions/orders";
 
+
+// ==========================================
 // Update Menu Dialog
+// ==========================================
+
 const UpdateMenuDialog = ({ menu, onClose, onUpdate, updating }) => {
     const [formData, setFormData] = useState({
         name: menu?.name || "",
@@ -68,6 +74,7 @@ const UpdateMenuDialog = ({ menu, onClose, onUpdate, updating }) => {
 
                     <button
                         onClick={onClose}
+                        type="button"
                         className="rounded-lg p-2 text-gray-500 hover:bg-gray-100"
                     >
                         <X size={20} />
@@ -209,6 +216,7 @@ const UpdateMenuDialog = ({ menu, onClose, onUpdate, updating }) => {
                         </button>
 
                     </div>
+
                 </form>
             </div>
         </div>
@@ -216,7 +224,10 @@ const UpdateMenuDialog = ({ menu, onClose, onUpdate, updating }) => {
 };
 
 
+// ==========================================
 // Delete Menu Dialog
+// ==========================================
+
 const DeleteMenuDialog = ({ menu, onClose, onDelete, deleting }) => {
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
@@ -241,6 +252,7 @@ const DeleteMenuDialog = ({ menu, onClose, onDelete, deleting }) => {
                 <div className="mt-6 flex justify-end gap-3">
 
                     <button
+                        type="button"
                         onClick={onClose}
                         className="rounded-xl border border-gray-200 px-5 py-3 font-semibold text-gray-600 hover:bg-gray-50"
                     >
@@ -248,6 +260,7 @@ const DeleteMenuDialog = ({ menu, onClose, onDelete, deleting }) => {
                     </button>
 
                     <button
+                        type="button"
                         onClick={() => onDelete(menu._id)}
                         disabled={deleting}
                         className="flex items-center gap-2 rounded-xl bg-red-500 px-5 py-3 font-semibold text-white hover:bg-red-600 disabled:opacity-60"
@@ -266,7 +279,10 @@ const DeleteMenuDialog = ({ menu, onClose, onDelete, deleting }) => {
 };
 
 
+// ==========================================
 // Main Admin Menu Items Page
+// ==========================================
+
 const MenuItemsPage = () => {
 
     const [menuItems, setMenuItems] = useState([]);
@@ -279,13 +295,16 @@ const MenuItemsPage = () => {
     const [searchTerm, setSearchTerm] = useState("");
 
 
-    // Fetch All Menus from Database
+    // ==========================================
+    // Fetch All Vendors' Menus
+    // ==========================================
+
     const fetchMenuItems = useCallback(async () => {
         try {
             setLoading(true);
 
-            // No email filter: fetch all vendors' menus
-            const data = await getMenu();
+            // Admin Server Action
+            const data = await getAdminMenus();
 
             const menus = Array.isArray(data)
                 ? data
@@ -304,20 +323,29 @@ const MenuItemsPage = () => {
 
         } catch (error) {
             console.error("Failed to fetch menu items:", error);
-            toast.error("Failed to load menu items!");
+
+            toast.error(
+                error.message || "Failed to load menu items!"
+            );
+
             setMenuItems([]);
+
         } finally {
             setLoading(false);
         }
     }, []);
 
 
+    // Load Menu Items
     useEffect(() => {
         fetchMenuItems();
     }, [fetchMenuItems]);
 
 
+    // ==========================================
     // Update Menu
+    // ==========================================
+
     const handleUpdateMenu = async (id, updatedData) => {
         try {
             setUpdating(true);
@@ -325,20 +353,28 @@ const MenuItemsPage = () => {
             await updateMenu(id, updatedData);
 
             toast.success("Menu updated successfully!");
+
             setSelectedMenu(null);
 
             await fetchMenuItems();
 
         } catch (error) {
             console.error("Update menu error:", error);
-            toast.error(error.message || "Failed to update menu!");
+
+            toast.error(
+                error.message || "Failed to update menu!"
+            );
+
         } finally {
             setUpdating(false);
         }
     };
 
 
+    // ==========================================
     // Delete Menu
+    // ==========================================
+
     const handleDeleteMenu = async (id) => {
         try {
             setDeleting(true);
@@ -346,20 +382,28 @@ const MenuItemsPage = () => {
             await deleteMenu(id);
 
             toast.success("Menu deleted successfully!");
+
             setDeleteTarget(null);
 
             await fetchMenuItems();
 
         } catch (error) {
             console.error("Delete menu error:", error);
-            toast.error(error.message || "Failed to delete menu!");
+
+            toast.error(
+                error.message || "Failed to delete menu!"
+            );
+
         } finally {
             setDeleting(false);
         }
     };
 
 
+    // ==========================================
     // Search Menu
+    // ==========================================
+
     const filteredMenus = menuItems.filter((menu) => {
         const search = searchTerm.toLowerCase();
 
@@ -371,6 +415,10 @@ const MenuItemsPage = () => {
         );
     });
 
+
+    // ==========================================
+    // Render UI
+    // ==========================================
 
     return (
         <div className="min-h-screen bg-[#fcf9f3] p-5 md:p-8">
@@ -391,14 +439,6 @@ const MenuItemsPage = () => {
                         Manage all vendors menu items from one place.
                     </p>
                 </div>
-
-                <Link
-                    href="/dashboard/admin/add-menu-item"
-                    className="flex items-center justify-center gap-2 rounded-xl bg-[#cf4632] px-5 py-3 font-bold text-white shadow-sm transition hover:bg-[#b93625]"
-                >
-                    <Plus size={20} />
-                    Add New Menu
-                </Link>
 
             </div>
 
@@ -471,6 +511,7 @@ const MenuItemsPage = () => {
                 </div>
 
                 <button
+                    type="button"
                     onClick={fetchMenuItems}
                     disabled={loading}
                     className="flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-5 py-3 font-semibold text-[#51483f] hover:bg-gray-50 disabled:opacity-60"
@@ -598,6 +639,7 @@ const MenuItemsPage = () => {
                                 <div className="grid grid-cols-2 gap-3 border-t border-gray-100 pt-4">
 
                                     <button
+                                        type="button"
                                         onClick={() => setSelectedMenu(menu)}
                                         className="flex items-center justify-center gap-2 rounded-xl bg-orange-50 px-3 py-3 text-sm font-bold text-[#cf4632] transition hover:bg-orange-100"
                                     >
@@ -606,6 +648,7 @@ const MenuItemsPage = () => {
                                     </button>
 
                                     <button
+                                        type="button"
                                         onClick={() => setDeleteTarget(menu)}
                                         className="flex items-center justify-center gap-2 rounded-xl bg-red-50 px-3 py-3 text-sm font-bold text-red-500 transition hover:bg-red-100"
                                     >

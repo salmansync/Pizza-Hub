@@ -117,7 +117,7 @@ const SubscriptionPage = () => {
                                 className="flex w-full items-center justify-center gap-3 rounded-xl bg-[#cf4632] px-6 py-4 font-bold text-white transition duration-300 hover:bg-[#b93625] hover:shadow-lg"
                             >
                                 <CreditCard size={20} />
-                                Pay ৳499 & Get Lifetime Access
+                                Pay $20 & Get Lifetime Access
                             </button>
                         </form>
 

@@ -1,29 +1,18 @@
-
 import React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { getMenu } from "@/lib/api/orders";
+
+import { getMenuCategories } from "@/lib/api/menuAccess";
 
 const Categories = async () => {
     let categories = [];
 
     try {
-        const result = await getMenu();
+        const result = await getMenuCategories();
 
-        const menus = Array.isArray(result)
+        const uniqueCategories = Array.isArray(result)
             ? result
-            : Array.isArray(result?.menus)
-                ? result.menus
-                : [];
-
-        const uniqueCategories = [
-            ...new Set(
-                menus.map(item => {
-                    const menu = item.menuData || item;
-                    return menu.category?.trim();
-                }).filter(Boolean)
-            )
-        ];
+            : [];
 
         categories = uniqueCategories.map((name, index) => ({
             id: String(index + 1).padStart(2, "0"),
@@ -45,7 +34,9 @@ const Categories = async () => {
 
                     <h2 className="font-serif text-3xl leading-tight tracking-tight text-[#251c17] sm:text-4xl">
                         What sounds{" "}
-                        <span className="italic text-[#ad6048]">good?</span>
+                        <span className="italic text-[#ad6048]">
+                            good?
+                        </span>
                     </h2>
 
                     <p className="max-w-70 text-xs leading-5 text-[#75685f]">
@@ -57,7 +48,7 @@ const Categories = async () => {
                 {categories.length > 0 ? (
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
 
-                        {categories.map(category => (
+                        {categories.map((category) => (
                             <Link
                                 key={category.name}
                                 href={`/menu?category=${encodeURIComponent(category.name)}`}

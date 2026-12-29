@@ -44,7 +44,6 @@ const roleMenuItems = {
         { title: "My Menu Items", url: "/dashboard/vendor/menu-items", icon: ShoppingBag },
         { title: "Add Menu Item", url: "/dashboard/vendor/add-menu-item", icon: Plus },
         { title: "Customer Orders", url: "/dashboard/vendor/customer-orders", icon: Users },
-        { title: "Subscription", url: "/dashboard/vendor/subscription", icon: Sparkles },
     ],
 
     admin: [

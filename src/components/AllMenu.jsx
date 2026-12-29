@@ -1,4 +1,3 @@
-
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -6,11 +5,11 @@ import Link from "next/link";
 import {
     ArrowRight,
     MapPin,
-    Star,
     Pizza,
 } from "lucide-react";
 
-import { getMenu } from "@/lib/api/orders";
+import { getMenu } from "@/lib/api/menuAccess";
+import AddToCartButton from "@/components/AddToCartButton";
 
 const AllMenu = async () => {
 
@@ -31,7 +30,7 @@ const AllMenu = async () => {
         console.error("Menu loading error:", error);
     }
 
-    // সর্বোচ্চ ৬টি Menu দেখাবে
+    // Homepage-এ সবার জন্য সর্বোচ্চ ৬টি Menu
     const featuredMenus = menus.slice(0, 6);
 
     return (
@@ -57,6 +56,7 @@ const AllMenu = async () => {
                         </h2>
                     </div>
 
+                    {/* See Whole Menu */}
                     <Link
                         href="/menu"
                         className="mb-2 flex items-center gap-3 text-sm font-semibold text-[#8f4935] transition hover:text-[#cf4632]"
@@ -93,7 +93,10 @@ const AllMenu = async () => {
                                         />
                                     ) : (
                                         <div className="flex h-full items-center justify-center bg-[#f5e9df]">
-                                            <Pizza size={48} className="text-[#a94331]" />
+                                            <Pizza
+                                                size={48}
+                                                className="text-[#a94331]"
+                                            />
                                         </div>
                                     )}
 
@@ -101,6 +104,11 @@ const AllMenu = async () => {
                                     <span className="absolute bottom-3 left-3 rounded-full bg-[#fffaf2] px-3 py-2 text-[10px] font-semibold text-[#51483f] shadow-sm">
                                         {item.category || "Pizza"}
                                     </span>
+
+                                    {/* Cart Button */}
+                                    <div className="absolute right-4 top-4 z-10">
+                                        <AddToCartButton menu={item} />
+                                    </div>
 
                                 </div>
 
@@ -177,7 +185,10 @@ const AllMenu = async () => {
                     <div className="flex flex-col items-center justify-center rounded-2xl border border-[#eee3d9] bg-white px-5 py-20 text-center">
 
                         <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-[#f5e9df]">
-                            <Pizza size={38} className="text-[#a94331]" />
+                            <Pizza
+                                size={38}
+                                className="text-[#a94331]"
+                            />
                         </div>
 
                         <h3 className="mb-2 font-serif text-2xl font-semibold text-[#29231f]">
