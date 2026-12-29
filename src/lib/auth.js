@@ -7,6 +7,11 @@ const db = client.db('PizzaHub');
 
 export const auth = betterAuth({
     database: mongodbAdapter(db),
+    trustedOrigins: [
+        "http://localhost:3000",
+        "https://pizza-hub-sygt-7q6ys3toa-salmansync.vercel.app",
+    ],
+
     user: {
         additionalFields: {
             role: {
