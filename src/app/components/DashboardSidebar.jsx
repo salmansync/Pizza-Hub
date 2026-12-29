@@ -36,6 +36,7 @@ const roleMenuItems = {
     customer: [
         { title: "Overview", url: "/dashboard/customer", icon: LayoutDashboard },
         { title: "My Orders", url: "/dashboard/customer/orders", icon: ShoppingBag },
+        { title: "Subscription", url: "/dashboard/customer/subscription", icon: Sparkles },
     ],
 
     vendor: [
