@@ -117,3 +117,20 @@ export const getCustomerOrders = async (email) => {
 
     return res.json();
 };
+
+export const getProfile = async (id) => {
+    const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_KEY}/users/${id}/profile`,
+        {
+            cache: "no-store",
+        }
+    );
+
+    const data = await res.json();
+
+    if (!res.ok) {
+        throw new Error(data.message || "Failed to get profile");
+    }
+
+    return data.user;
+};

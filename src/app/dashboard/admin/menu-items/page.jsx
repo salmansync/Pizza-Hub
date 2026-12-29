@@ -4,6 +4,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+
 import {
     Plus,
     Pizza,
@@ -15,10 +16,13 @@ import {
     X,
     Save,
     RefreshCw,
+    Store,
+    User,
 } from "lucide-react";
+
 import { toast } from "react-toastify";
-import { useSession } from "@/lib/auth-client";
 import { getMenu } from "@/lib/api/orders";
+
 import {
     updateMenu,
     deleteMenu,
@@ -46,6 +50,7 @@ const UpdateMenuDialog = ({ menu, onClose, onUpdate, updating }) => {
 
     const handleSubmit = (e) => {
         e.preventDefault();
+
         onUpdate(menu._id, {
             ...formData,
             price: Number(formData.price),
@@ -55,6 +60,7 @@ const UpdateMenuDialog = ({ menu, onClose, onUpdate, updating }) => {
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
             <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
+
                 <div className="mb-6 flex items-center justify-between">
                     <h2 className="text-xl font-bold text-[#51483f]">
                         Update Menu
@@ -69,10 +75,12 @@ const UpdateMenuDialog = ({ menu, onClose, onUpdate, updating }) => {
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
+
                     <div>
                         <label className="mb-1 block text-sm font-semibold text-[#51483f]">
                             Menu Name
                         </label>
+
                         <input
                             type="text"
                             name="name"
@@ -87,6 +95,7 @@ const UpdateMenuDialog = ({ menu, onClose, onUpdate, updating }) => {
                         <label className="mb-1 block text-sm font-semibold text-[#51483f]">
                             Category
                         </label>
+
                         <select
                             name="category"
                             value={formData.category}
@@ -114,6 +123,7 @@ const UpdateMenuDialog = ({ menu, onClose, onUpdate, updating }) => {
                         <label className="mb-1 block text-sm font-semibold text-[#51483f]">
                             Description
                         </label>
+
                         <textarea
                             name="description"
                             value={formData.description}
@@ -125,10 +135,12 @@ const UpdateMenuDialog = ({ menu, onClose, onUpdate, updating }) => {
                     </div>
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+
                         <div>
                             <label className="mb-1 block text-sm font-semibold text-[#51483f]">
                                 Location
                             </label>
+
                             <input
                                 type="text"
                                 name="location"
@@ -143,6 +155,7 @@ const UpdateMenuDialog = ({ menu, onClose, onUpdate, updating }) => {
                             <label className="mb-1 block text-sm font-semibold text-[#51483f]">
                                 Price
                             </label>
+
                             <input
                                 type="number"
                                 name="price"
@@ -153,12 +166,14 @@ const UpdateMenuDialog = ({ menu, onClose, onUpdate, updating }) => {
                                 className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none focus:border-[#cf4632]"
                             />
                         </div>
+
                     </div>
 
                     <div>
                         <label className="mb-1 block text-sm font-semibold text-[#51483f]">
                             Image URL
                         </label>
+
                         <input
                             type="url"
                             name="imageUrl"
@@ -170,6 +185,7 @@ const UpdateMenuDialog = ({ menu, onClose, onUpdate, updating }) => {
                     </div>
 
                     <div className="flex justify-end gap-3 pt-3">
+
                         <button
                             type="button"
                             onClick={onClose}
@@ -188,8 +204,10 @@ const UpdateMenuDialog = ({ menu, onClose, onUpdate, updating }) => {
                             ) : (
                                 <Save size={18} />
                             )}
+
                             Update Menu
                         </button>
+
                     </div>
                 </form>
             </div>
@@ -197,11 +215,13 @@ const UpdateMenuDialog = ({ menu, onClose, onUpdate, updating }) => {
     );
 };
 
+
 // Delete Menu Dialog
 const DeleteMenuDialog = ({ menu, onClose, onDelete, deleting }) => {
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
             <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+
                 <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-500">
                     <Trash2 size={23} />
                 </div>
@@ -219,6 +239,7 @@ const DeleteMenuDialog = ({ menu, onClose, onDelete, deleting }) => {
                 </p>
 
                 <div className="mt-6 flex justify-end gap-3">
+
                     <button
                         onClick={onClose}
                         className="rounded-xl border border-gray-200 px-5 py-3 font-semibold text-gray-600 hover:bg-gray-50"
@@ -234,18 +255,19 @@ const DeleteMenuDialog = ({ menu, onClose, onDelete, deleting }) => {
                         {deleting && (
                             <Loader2 size={17} className="animate-spin" />
                         )}
+
                         Delete
                     </button>
+
                 </div>
             </div>
         </div>
     );
 };
 
-// Main Menu Items Page
+
+// Main Admin Menu Items Page
 const MenuItemsPage = () => {
-    const { data: session } = useSession();
-    const email = session?.user?.email;
 
     const [menuItems, setMenuItems] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -256,29 +278,21 @@ const MenuItemsPage = () => {
     const [deleteTarget, setDeleteTarget] = useState(null);
     const [searchTerm, setSearchTerm] = useState("");
 
-    // Fetch Menu Items
-    const fetchMenuItems = useCallback(async () => {
-        if (!email) {
-            setLoading(false);
-            return;
-        }
 
+    // Fetch All Menus from Database
+    const fetchMenuItems = useCallback(async () => {
         try {
             setLoading(true);
 
-            // getMenu receives query string, not just email
-            const data = await getMenu(
-                `email=${encodeURIComponent(email)}`
-            );
+            // No email filter: fetch all vendors' menus
+            const data = await getMenu();
 
-            // API may return an array or an object containing menus
             const menus = Array.isArray(data)
                 ? data
                 : Array.isArray(data?.menus)
                     ? data.menus
                     : [];
 
-            // Normalize nested MongoDB menuData
             const formattedMenus = menus.map((item) => ({
                 ...item,
                 ...(item.menuData || {}),
@@ -287,6 +301,7 @@ const MenuItemsPage = () => {
             }));
 
             setMenuItems(formattedMenus);
+
         } catch (error) {
             console.error("Failed to fetch menu items:", error);
             toast.error("Failed to load menu items!");
@@ -294,11 +309,13 @@ const MenuItemsPage = () => {
         } finally {
             setLoading(false);
         }
-    }, [email]);
+    }, []);
+
 
     useEffect(() => {
         fetchMenuItems();
     }, [fetchMenuItems]);
+
 
     // Update Menu
     const handleUpdateMenu = async (id, updatedData) => {
@@ -311,6 +328,7 @@ const MenuItemsPage = () => {
             setSelectedMenu(null);
 
             await fetchMenuItems();
+
         } catch (error) {
             console.error("Update menu error:", error);
             toast.error(error.message || "Failed to update menu!");
@@ -318,6 +336,7 @@ const MenuItemsPage = () => {
             setUpdating(false);
         }
     };
+
 
     // Delete Menu
     const handleDeleteMenu = async (id) => {
@@ -330,6 +349,7 @@ const MenuItemsPage = () => {
             setDeleteTarget(null);
 
             await fetchMenuItems();
+
         } catch (error) {
             console.error("Delete menu error:", error);
             toast.error(error.message || "Failed to delete menu!");
@@ -338,6 +358,7 @@ const MenuItemsPage = () => {
         }
     };
 
+
     // Search Menu
     const filteredMenus = menuItems.filter((menu) => {
         const search = searchTerm.toLowerCase();
@@ -345,41 +366,49 @@ const MenuItemsPage = () => {
         return (
             menu.name?.toLowerCase().includes(search) ||
             menu.category?.toLowerCase().includes(search) ||
-            menu.location?.toLowerCase().includes(search)
+            menu.location?.toLowerCase().includes(search) ||
+            menu.email?.toLowerCase().includes(search)
         );
     });
 
+
     return (
         <div className="min-h-screen bg-[#fcf9f3] p-5 md:p-8">
+
             {/* Header */}
             <div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+
                 <div>
                     <p className="mb-2 text-sm font-bold tracking-[0.15em] text-[#cf4632] uppercase">
-                        Vendor Dashboard
+                        Admin Dashboard
                     </p>
 
                     <h1 className="text-3xl font-extrabold text-[#51483f]">
-                        My Menu Items
+                        All Menu Items
                     </h1>
 
                     <p className="mt-2 text-sm text-gray-500">
-                        Manage your pizza menu items here.
+                        Manage all vendors menu items from one place.
                     </p>
                 </div>
 
                 <Link
-                    href="/dashboard/vendor/add-menu-item"
+                    href="/dashboard/admin/add-menu-item"
                     className="flex items-center justify-center gap-2 rounded-xl bg-[#cf4632] px-5 py-3 font-bold text-white shadow-sm transition hover:bg-[#b93625]"
                 >
                     <Plus size={20} />
                     Add New Menu
                 </Link>
+
             </div>
+
 
             {/* Stats */}
             <div className="mb-7 grid grid-cols-1 gap-5 sm:grid-cols-2">
+
                 <div className="rounded-2xl border border-orange-100 bg-white p-6 shadow-sm">
                     <div className="flex items-center justify-between">
+
                         <div>
                             <p className="text-sm font-semibold text-gray-500">
                                 Total Menu Items
@@ -393,11 +422,14 @@ const MenuItemsPage = () => {
                         <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-50 text-[#cf4632]">
                             <Pizza size={25} />
                         </div>
+
                     </div>
                 </div>
 
+
                 <div className="rounded-2xl border border-orange-100 bg-white p-6 shadow-sm">
                     <div className="flex items-center justify-between">
+
                         <div>
                             <p className="text-sm font-semibold text-gray-500">
                                 Showing Results
@@ -411,13 +443,18 @@ const MenuItemsPage = () => {
                         <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-50 text-[#cf4632]">
                             <Search size={24} />
                         </div>
+
                     </div>
                 </div>
+
             </div>
+
 
             {/* Search and Refresh */}
             <div className="mb-6 flex flex-col gap-3 sm:flex-row">
+
                 <div className="relative flex-1">
+
                     <Search
                         size={19}
                         className="absolute top-1/2 left-4 -translate-y-1/2 text-gray-400"
@@ -425,11 +462,12 @@ const MenuItemsPage = () => {
 
                     <input
                         type="text"
-                        placeholder="Search by menu name, category or location..."
+                        placeholder="Search by menu name, category, location or vendor email..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
                         className="w-full rounded-xl border border-gray-200 bg-white py-3 pr-4 pl-11 outline-none focus:border-[#cf4632]"
                     />
+
                 </div>
 
                 <button
@@ -441,20 +479,27 @@ const MenuItemsPage = () => {
                         size={18}
                         className={loading ? "animate-spin" : ""}
                     />
+
                     Refresh
                 </button>
+
             </div>
+
 
             {/* Menu Items */}
             {loading ? (
+
                 <div className="flex min-h-75 items-center justify-center">
                     <Loader2
                         size={35}
                         className="animate-spin text-[#cf4632]"
                     />
                 </div>
+
             ) : filteredMenus.length === 0 ? (
+
                 <div className="rounded-2xl border border-dashed border-gray-300 bg-white px-5 py-16 text-center">
+
                     <Pizza
                         size={45}
                         className="mx-auto mb-4 text-gray-300"
@@ -467,19 +512,27 @@ const MenuItemsPage = () => {
                     <p className="mt-2 text-sm text-gray-500">
                         {searchTerm
                             ? "Try searching with another keyword."
-                            : "Add your first menu item to get started."}
+                            : "No menu items are available in the database."}
                     </p>
+
                 </div>
+
             ) : (
+
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
+
                     {filteredMenus.map((menu) => (
+
                         <div
                             key={menu._id}
                             className="overflow-hidden rounded-2xl border border-orange-100 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-md"
                         >
+
                             {/* Image */}
                             <div className="relative h-52 w-full bg-orange-50">
+
                                 {menu.imageUrl ? (
+
                                     <Image
                                         src={menu.imageUrl}
                                         alt={menu.name || "Menu item"}
@@ -488,20 +541,27 @@ const MenuItemsPage = () => {
                                         className="object-cover"
                                         sizes="(max-width: 768px) 100vw, 33vw"
                                     />
+
                                 ) : (
+
                                     <div className="flex h-full items-center justify-center text-[#cf4632]">
                                         <Pizza size={50} />
                                     </div>
+
                                 )}
 
                                 <span className="absolute top-3 left-3 rounded-full bg-white px-3 py-1 text-xs font-bold text-[#cf4632] shadow-sm">
                                     {menu.category || "Uncategorized"}
                                 </span>
+
                             </div>
+
 
                             {/* Details */}
                             <div className="p-5">
+
                                 <div className="mb-3 flex items-start justify-between gap-3">
+
                                     <h3 className="text-lg font-extrabold text-[#51483f]">
                                         {menu.name || "Untitled Menu"}
                                     </h3>
@@ -509,13 +569,16 @@ const MenuItemsPage = () => {
                                     <p className="shrink-0 text-lg font-extrabold text-[#cf4632]">
                                         ৳{Number(menu.price || 0).toLocaleString("en-BD")}
                                     </p>
+
                                 </div>
+
 
                                 <p className="mb-4 line-clamp-2 min-h-10 text-sm leading-6 text-gray-500">
                                     {menu.description || "No description available."}
                                 </p>
 
-                                <div className="mb-5 flex items-center gap-2 text-sm text-gray-500">
+
+                                <div className="mb-3 flex items-center gap-2 text-sm text-gray-500">
                                     <MapPin
                                         size={17}
                                         className="shrink-0 text-[#cf4632]"
@@ -523,7 +586,17 @@ const MenuItemsPage = () => {
                                     {menu.location || "Location not available"}
                                 </div>
 
+
+                                {/* Vendor Email */}
+                                <div className="mb-5 flex items-center gap-2 break-all text-xs text-gray-400">
+                                    <User size={15} className="shrink-0 text-[#cf4632]" />
+                                    {menu.email || "Vendor email unavailable"}
+                                </div>
+
+
+                                {/* Actions */}
                                 <div className="grid grid-cols-2 gap-3 border-t border-gray-100 pt-4">
+
                                     <button
                                         onClick={() => setSelectedMenu(menu)}
                                         className="flex items-center justify-center gap-2 rounded-xl bg-orange-50 px-3 py-3 text-sm font-bold text-[#cf4632] transition hover:bg-orange-100"
@@ -539,12 +612,19 @@ const MenuItemsPage = () => {
                                         <Trash2 size={16} />
                                         Delete
                                     </button>
+
                                 </div>
+
                             </div>
+
                         </div>
+
                     ))}
+
                 </div>
+
             )}
+
 
             {/* Update Dialog */}
             {selectedMenu && (
@@ -556,6 +636,7 @@ const MenuItemsPage = () => {
                 />
             )}
 
+
             {/* Delete Dialog */}
             {deleteTarget && (
                 <DeleteMenuDialog
@@ -565,6 +646,7 @@ const MenuItemsPage = () => {
                     deleting={deleting}
                 />
             )}
+
         </div>
     );
 };

@@ -87,7 +87,7 @@ const HeadButton = ({carts}) => {
                                 </div>
                                 {/* Profile Link */}
                                 <Link
-                                    href="/profile"
+                                    href="/dashboard/profile"
                                     onClick={() => setOpenProfile(false)}
                                     className="flex items-center gap-3 w-full mt-3 px-4 py-3 rounded-xl text-[#51483f] font-semibold hover:bg-[#cf4632]/10 hover:text-[#cf4632] transition duration-200"
                                 >

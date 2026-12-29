@@ -193,3 +193,26 @@ export const updateVendorOrderStatus = async (id, email, orderStatus) => {
 
     return data;
 };
+
+
+// Update Own Profile
+export const updateProfile = async (id, profileData) => {
+    const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_KEY}/users/${id}/profile`,
+        {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(profileData),
+        }
+    );
+
+    const data = await res.json();
+
+    if (!res.ok) {
+        throw new Error(data.message || "Failed to update profile");
+    }
+
+    return data;
+};
