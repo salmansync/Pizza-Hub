@@ -19,47 +19,47 @@ const MenuDetailsPage = async ({ params }) => {
 
     let response;
 
-try {
-    response = await getSignleMenu(id);
+    try {
+        response = await getSignleMenu(id);
 
-} catch (error) {
+    } catch (error) {
 
-    if (error.status === 403) {
-        return (
-            <div className="flex min-h-screen items-center justify-center bg-[#fffaf6] px-5">
-                <div className="max-w-lg rounded-2xl border border-orange-100 bg-white p-10 text-center shadow-lg">
+        if (error.status === 403) {
+            return (
+                <div className="flex min-h-screen items-center justify-center bg-[#fffaf6] px-5">
+                    <div className="max-w-lg rounded-2xl border border-orange-100 bg-white p-10 text-center shadow-lg">
 
-                    <h2 className="mb-3 text-2xl font-bold text-[#51483f]">
-                        Premium Access Required
-                    </h2>
+                        <h2 className="mb-3 text-2xl font-bold text-[#51483f]">
+                            Premium Access Required
+                        </h2>
 
-                    <p className="mb-6 text-gray-500">
-                        This menu is available to Premium Members only.
-                        Upgrade your membership to explore all PizzaHub menus.
-                    </p>
+                        <p className="mb-6 text-gray-500">
+                            This menu is available to Premium Members only.
+                            Upgrade your membership to explore all PizzaHub menus.
+                        </p>
 
-                    <Link
-                        href="/dashboard/customer/subscription"
-                        className="inline-block rounded-xl bg-[#cf4632] px-7 py-3 font-semibold text-white transition hover:bg-[#b93625]"
-                    >
-                        Unlock All Menus · ৳499
-                    </Link>
+                        <Link
+                            href="/dashboard/customer/subscription"
+                            className="inline-block rounded-xl bg-[#cf4632] px-7 py-3 font-semibold text-white transition hover:bg-[#b93625]"
+                        >
+                            Unlock All Menus · ৳499
+                        </Link>
 
+                    </div>
                 </div>
-            </div>
-        );
-    }
+            );
+        }
 
-    if (error.status === 404) {
-        return (
-            <div className="py-20 text-center text-xl">
-                Menu not found!
-            </div>
-        );
-    }
+        if (error.status === 404) {
+            return (
+                <div className="py-20 text-center text-xl">
+                    Menu not found!
+                </div>
+            );
+        }
 
-    throw error;
-}
+        throw error;
+    }
 
     // Support both nested and flat data
     const singleMenu = response?.menuData
